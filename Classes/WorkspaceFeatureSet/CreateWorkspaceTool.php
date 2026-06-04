@@ -6,7 +6,7 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\Flow\Annotations as Flow;
-use Neos\Flow\Mvc\ActionRequest;
+use SJS\Flow\MCP\Domain\Identity\ServerContext;
 use Neos\Neos\Domain\Model\WorkspaceDescription;
 use Neos\Neos\Domain\Model\WorkspaceRole;
 use Neos\Neos\Domain\Model\WorkspaceRoleAssignment;
@@ -50,13 +50,13 @@ class CreateWorkspaceTool extends Tool
     /**
      * @param array<string,mixed> $input
      */
-    public function run(ActionRequest $actionRequest, array $input): Content
+    public function run(ServerContext $serverContext, array $input): Content
     {
         $workspaceName = $input["name"];
         $workspaceTitle = $input["title"];
         $workspaceDescription = $input["description"] ?? "";
 
-        $siteDetection = SiteDetectionResult::fromRequest($actionRequest->getHttpRequest());
+        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
 
         $uniqueWorkspaceName = $this->workspaceService->getUniqueWorkspaceName(
             $siteDetection->contentRepositoryId,

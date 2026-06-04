@@ -6,7 +6,7 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
-use Neos\Flow\Mvc\ActionRequest;
+use SJS\Flow\MCP\Domain\Identity\ServerContext;
 use Neos\Neos\Domain\Service\WorkspacePublishingService;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use SJS\Flow\MCP\Domain\MCP\Tool;
@@ -41,12 +41,12 @@ class ListWorkspaceChangesTool extends Tool
     /**
      * @param array<string,mixed> $input
      */
-    public function run(ActionRequest $actionRequest, array $input): Content
+    public function run(ServerContext $serverContext, array $input): Content
     {
         // TODO: The Neos\Workspace\Ui\Controller\WorkspaceController does what should be done here as well. Generalize the code ideally
         $workspaceName = WorkspaceName::fromString($input['name']);
 
-        $siteDetection = SiteDetectionResult::fromRequest($actionRequest->getHttpRequest());
+        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
         $contentRepository = $this->contentRepositoryRegistry->get($siteDetection->contentRepositoryId);
         $contentGraph = $contentRepository->getContentGraph($workspaceName);
 

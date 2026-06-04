@@ -6,7 +6,7 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\FlowFeatureSet;
 
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Configuration\ConfigurationManager;
-use Neos\Flow\Mvc\ActionRequest;
+use SJS\Flow\MCP\Domain\Identity\ServerContext;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
@@ -44,7 +44,7 @@ class ListConfigurationTreeTool extends Tool
     /**
      * @param array<string,mixed> $input
      */
-    public function run(ActionRequest $actionRequest, array $input): Content
+    public function run(ServerContext $serverContext, array $input): Content
     {
         $type = $input['type'] ?? ConfigurationManager::CONFIGURATION_TYPE_SETTINGS;
         $path = $input['path'] ?? null;

@@ -7,7 +7,7 @@ use Neos\ContentRepository\Core\Feature\WorkspacePublication\Command\PublishWork
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
-use Neos\Flow\Mvc\ActionRequest;
+use SJS\Flow\MCP\Domain\Identity\ServerContext;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
@@ -37,11 +37,11 @@ class PublishWorkspaceTool extends Tool
     /**
      * @param array<string,mixed> $input
      */
-    public function run(ActionRequest $actionRequest, array $input): Content
+    public function run(ServerContext $serverContext, array $input): Content
     {
         $workspaceName = $input['name'];
 
-        $siteDetection = SiteDetectionResult::fromRequest($actionRequest->getHttpRequest());
+        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
         $contentRepository = $this->contentRepositoryRegistry->get($siteDetection->contentRepositoryId);
 
         $command = PublishWorkspace::create(WorkspaceName::fromString($workspaceName));

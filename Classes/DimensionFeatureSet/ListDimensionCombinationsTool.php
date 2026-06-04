@@ -6,8 +6,8 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\DimensionFeatureSet;
 
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
-use Neos\Flow\Mvc\ActionRequest;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
+use SJS\Flow\MCP\Domain\Identity\ServerContext;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
@@ -34,9 +34,9 @@ class ListDimensionCombinationsTool extends Tool
     /**
      * @param array<string,mixed> $input
      */
-    public function run(ActionRequest $actionRequest, array $input): Content
+    public function run(ServerContext $serverContext, array $input): Content
     {
-        $siteDetection = SiteDetectionResult::fromRequest($actionRequest->getHttpRequest());
+        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
         $contentRepository = $this->contentRepositoryRegistry->get($siteDetection->contentRepositoryId);
 
         $variationGraph = $contentRepository->getVariationGraph();

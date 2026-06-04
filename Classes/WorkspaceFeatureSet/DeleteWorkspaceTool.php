@@ -6,7 +6,7 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\Flow\Annotations as Flow;
-use Neos\Flow\Mvc\ActionRequest;
+use SJS\Flow\MCP\Domain\Identity\ServerContext;
 use Neos\Neos\Domain\Service\WorkspaceService;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use Psr\Log\LoggerInterface;
@@ -43,11 +43,11 @@ class DeleteWorkspaceTool extends Tool
     /**
      * @param array<string,mixed> $input
      */
-    public function run(ActionRequest $actionRequest, array $input): Content
+    public function run(ServerContext $serverContext, array $input): Content
     {
         $workspaceName = $this->retrieveName($input);
 
-        $siteDetection = SiteDetectionResult::fromRequest($actionRequest->getHttpRequest());
+        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
 
         $this->workspaceService->deleteWorkspace(
             $siteDetection->contentRepositoryId,

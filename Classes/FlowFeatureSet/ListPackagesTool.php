@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SJS\Neos\MCP\FeatureSet\Neos\FlowFeatureSet;
 
 use Neos\Flow\Annotations as Flow;
-use Neos\Flow\Mvc\ActionRequest;
+use SJS\Flow\MCP\Domain\Identity\ServerContext;
 use Neos\Flow\Package\PackageManager;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
@@ -44,7 +44,7 @@ class ListPackagesTool extends Tool
      * @param array<string,mixed> $input
      * @return Tool\Content
      */
-    public function run(ActionRequest $actionRequest, array $input): Content
+    public function run(ServerContext $serverContext, array $input): Content
     {
         $typeFilter = $input['type'] ?? null;
         $keyFilter = $input['filter'] ?? null;
