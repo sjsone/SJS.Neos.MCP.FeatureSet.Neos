@@ -6,16 +6,18 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
-use SJS\Flow\MCP\Domain\Identity\ServerContext;
+use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use Neos\Neos\Domain\Service\WorkspacePublishingService;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use SJS\Flow\MCP\Domain\MCP\Tool;
+use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
-class ListWorkspaceChangesTool extends Tool
+class ListWorkspaceChangesTool extends Tool implements ToolConstructor
 {
     #[Flow\Inject]
     protected ContentRepositoryRegistry $contentRepositoryRegistry;
@@ -23,7 +25,7 @@ class ListWorkspaceChangesTool extends Tool
     #[Flow\Inject]
     protected WorkspacePublishingService $workspacePublishingService;
 
-    public function __construct()
+    public function __construct(FeatureSetInterface $featureSet)
     {
         parent::__construct(
             name: 'list_workspace_changes',
@@ -31,6 +33,7 @@ class ListWorkspaceChangesTool extends Tool
             inputSchema: new ObjectSchema(properties: [
                 'name' => (new StringSchema(description: "technical name of the workspace"))->required(),
             ]),
+            featureSet: $featureSet,
             annotations: new Annotations(
                 title: 'List Workspace Changes',
                 readOnlyHint: true

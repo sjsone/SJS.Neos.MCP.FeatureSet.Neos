@@ -6,18 +6,20 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\Flow\Annotations as Flow;
-use SJS\Flow\MCP\Domain\Identity\ServerContext;
+use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use Neos\Neos\Domain\Service\WorkspaceService;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use Psr\Log\LoggerInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool;
+use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
 
-class DeleteWorkspaceTool extends Tool
+class DeleteWorkspaceTool extends Tool implements ToolConstructor
 {
     #[Flow\Inject]
     protected WorkspaceService $workspaceService;
@@ -25,7 +27,7 @@ class DeleteWorkspaceTool extends Tool
     #[Flow\Inject]
     protected LoggerInterface $logger;
 
-    public function __construct()
+    public function __construct(FeatureSetInterface $featureSet)
     {
         parent::__construct(
             name: 'delete_workspace',
@@ -36,7 +38,8 @@ class DeleteWorkspaceTool extends Tool
             annotations: new Annotations(
                 title: 'Delete Workspace',
                 destructiveHint: true
-            )
+            ),
+            featureSet: $featureSet
         );
     }
 

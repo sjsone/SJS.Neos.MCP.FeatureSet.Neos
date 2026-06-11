@@ -6,19 +6,21 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\FlowFeatureSet;
 
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Configuration\ConfigurationManager;
-use SJS\Flow\MCP\Domain\Identity\ServerContext;
+use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
+use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
-class ListConfigurationTreeTool extends Tool
+class ListConfigurationTreeTool extends Tool implements ToolConstructor
 {
     #[Flow\Inject]
     protected ConfigurationManager $configurationManager;
 
-    public function __construct()
+    public function __construct(FeatureSetInterface $featureSet)
     {
         parent::__construct(
             name: 'list_configuration_tree',
@@ -37,7 +39,8 @@ class ListConfigurationTreeTool extends Tool
             annotations: new Annotations(
                 title: 'List Configuration Tree',
                 readOnlyHint: true
-            )
+            ),
+            featureSet: $featureSet
         );
     }
 
@@ -53,7 +56,7 @@ class ListConfigurationTreeTool extends Tool
 
         if (!\in_array($type, $availableTypes, true)) {
             return Content::text(
-                "Unknown configuration type '{$type}'. Available types: " . implode(', ', $availableTypes)
+                "Unknown configuration type '{$type}'. Available types: " . \implode(', ', $availableTypes)
             );
         }
 

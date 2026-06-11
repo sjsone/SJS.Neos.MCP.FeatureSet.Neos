@@ -6,7 +6,7 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\Flow\Annotations as Flow;
-use SJS\Flow\MCP\Domain\Identity\ServerContext;
+use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use Neos\Neos\Domain\Model\WorkspaceDescription;
 use Neos\Neos\Domain\Model\WorkspaceRole;
 use Neos\Neos\Domain\Model\WorkspaceRoleAssignment;
@@ -17,12 +17,14 @@ use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use Psr\Log\LoggerInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
+use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
 
-class CreateWorkspaceTool extends Tool
+class CreateWorkspaceTool extends Tool implements ToolConstructor
 {
     #[Flow\Inject]
     protected WorkspaceService $workspaceService;
@@ -30,7 +32,7 @@ class CreateWorkspaceTool extends Tool
     #[Flow\Inject]
     protected LoggerInterface $logger;
 
-    public function __construct()
+    public function __construct(FeatureSetInterface $featureSet)
     {
         // TODO: improve DX for create new Tools because using parent::__construct is a bit awkward
         parent::__construct(
@@ -43,7 +45,8 @@ class CreateWorkspaceTool extends Tool
             ]),
             annotations: new Annotations(
                 title: 'Create Workspace'
-            )
+            ),
+            featureSet: $featureSet,
         );
     }
 

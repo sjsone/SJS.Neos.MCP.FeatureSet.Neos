@@ -93,18 +93,18 @@ class AssetFeatureSet extends AbstractFeatureSet
 
                         $values[] = $collection->getTitle();
                     }
-                    return new Completion($values, count($values), false);
+                    return new Completion($values, \count($values), false);
                 }
 
                 if ($argument->name === "tag") {
                     $values = [];
                     foreach ($this->tagRepository->findAll() as $tag) {
                         $label = $tag->getLabel();
-                        if (str_contains($label, $argument->value)) {
+                        if (\str_contains($label, $argument->value)) {
                             $values[] = $tag->getLabel();
                         }
                     }
-                    return new Completion($values, count($values), false);
+                    return new Completion($values, \count($values), false);
                 }
             }
         }
@@ -116,7 +116,7 @@ class AssetFeatureSet extends AbstractFeatureSet
         $assetResource = $asset->getResource();
 
         $fileSize = $assetResource->getFileSize();
-        if (is_string($fileSize)) {
+        if (\is_string($fileSize)) {
             $fileSize = intval($fileSize);
         }
 
@@ -185,17 +185,17 @@ class AssetFeatureSet extends AbstractFeatureSet
             throw new \InvalidArgumentException("Uri could not be parsed");
         }
 
-        $templateSegments = explode('/', trim($templatePath, '/'));
-        $uriSegments = explode('/', trim($uriPath, '/'));
+        $templateSegments = \explode('/', \trim($templatePath, '/'));
+        $uriSegments = \explode('/', \trim($uriPath, '/'));
 
-        if (count($templateSegments) !== count($uriSegments)) {
+        if (\count($templateSegments) !== \count($uriSegments)) {
             return null;
         }
 
         $params = [];
 
         foreach ($templateSegments as $index => $segment) {
-            if (preg_match('/\{([^}]+)\}/', $segment, $matches)) {
+            if (\preg_match('/\{([^}]+)\}/', $segment, $matches)) {
                 $paramName = $matches[1];
                 $params[$paramName] = $uriSegments[$index];
             } elseif ($segment !== $uriSegments[$index]) {

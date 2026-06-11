@@ -6,16 +6,18 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
-use SJS\Flow\MCP\Domain\Identity\ServerContext;
+use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use Neos\Neos\Domain\Repository\WorkspaceMetadataAndRoleRepository;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
+use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 
 
-class ListWorkspacesTool extends Tool
+class ListWorkspacesTool extends Tool implements ToolConstructor
 {
     #[Flow\Inject]
     protected ContentRepositoryRegistry $contentRepositoryRegistry;
@@ -23,7 +25,7 @@ class ListWorkspacesTool extends Tool
     #[Flow\Inject]
     protected WorkspaceMetadataAndRoleRepository $workspaceMetadataAndRoleRepository;
 
-    public function __construct()
+    public function __construct(FeatureSetInterface $featureSet)
     {
         parent::__construct(
             name: 'list_workspaces',
@@ -32,7 +34,8 @@ class ListWorkspacesTool extends Tool
             annotations: new Annotations(
                 title: 'List Workspaces',
                 readOnlyHint: true
-            )
+            ),
+            featureSet: $featureSet
         );
     }
 

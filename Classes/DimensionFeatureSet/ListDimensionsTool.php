@@ -7,18 +7,20 @@ namespace SJS\Neos\MCP\FeatureSet\Neos\DimensionFeatureSet;
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
-use SJS\Flow\MCP\Domain\Identity\ServerContext;
+use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use SJS\Flow\MCP\Domain\MCP\Tool;
+use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 
-class ListDimensionsTool extends Tool
+class ListDimensionsTool extends Tool implements ToolConstructor
 {
     #[Flow\Inject]
     protected ContentRepositoryRegistry $contentRepositoryRegistry;
 
-    public function __construct()
+    public function __construct(FeatureSetInterface $featureSet)
     {
         parent::__construct(
             name: 'list_dimensions',
@@ -27,7 +29,8 @@ class ListDimensionsTool extends Tool
             annotations: new Annotations(
                 title: 'List Dimensions',
                 readOnlyHint: true
-            )
+            ),
+            featureSet: $featureSet
         );
     }
 

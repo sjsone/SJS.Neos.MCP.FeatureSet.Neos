@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace SJS\Neos\MCP\FeatureSet\Neos\FlowFeatureSet;
 
 use Neos\Flow\Annotations as Flow;
-use SJS\Flow\MCP\Domain\Identity\ServerContext;
+use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use Neos\Flow\Package\PackageManager;
 use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
+use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
-class ListPackagesTool extends Tool
+class ListPackagesTool extends Tool implements ToolConstructor
 {
     #[Flow\Inject]
     protected PackageManager $packageManager;
 
-    public function __construct()
+    public function __construct(FeatureSetInterface $featureSet)
     {
         parent::__construct(
             name: 'list_packages',
@@ -36,7 +38,8 @@ class ListPackagesTool extends Tool
             annotations: new Annotations(
                 title: 'List Packages',
                 readOnlyHint: true
-            )
+            ),
+            featureSet: $featureSet
         );
     }
 
