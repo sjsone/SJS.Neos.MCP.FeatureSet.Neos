@@ -147,7 +147,37 @@ class AssetFeatureSet extends AbstractFeatureSet
             return [];
         }
 
-        return [];
+        $templateName = $resolved['template']['name'];
+        $parameters = $resolved['parameters'];
+        $resources = [];
+
+        if ($templateName === 'resourcesByCollection' && isset($parameters['collection'])) {
+            foreach ($this->assetCollectionRepository->findAll() as $collection) {
+                if ($collection->getTitle() === $parameters['collection']) {
+                    foreach ($collection->getAssets() as $asset) {
+                        foreach ($this->createAllResourcesForAsset($asset) as $resource) {
+                            $resources[] = $resource;
+                        }
+                    }
+                    break;
+                }
+            }
+        } elseif ($templateName === 'resourcesByTag' && isset($parameters['tag'])) {
+            foreach ($this->tagRepository->findAll() as $tag) {
+                if ($tag->getLabel() === $parameters['tag']) {
+                    foreach ($tag->getAssetCollections() as $collection) {
+                        foreach ($collection->getAssets() as $asset) {
+                            foreach ($this->createAllResourcesForAsset($asset) as $resource) {
+                                $resources[] = $resource;
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        return $resources;
     }
 
     /**

@@ -66,7 +66,11 @@ class ListConfigurationTreeTool extends Tool implements ToolConstructor
             return Content::text("No configuration found for type '{$type}'" . ($path ? " at path '{$path}'" : '') . '.');
         }
 
-        $result = \is_array($configuration) ? $configuration : ['_value' => $configuration];
+        if (\is_array($configuration)) {
+            $result = array_is_list($configuration) ? ['_items' => $configuration] : $configuration;
+        } else {
+            $result = ['_value' => $configuration];
+        }
 
         return Content::structuredWithFallback($result);
     }

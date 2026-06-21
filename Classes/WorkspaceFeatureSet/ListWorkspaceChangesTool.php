@@ -8,16 +8,13 @@ use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
 use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use Neos\Neos\Domain\Service\WorkspacePublishingService;
-use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
-use SJS\Flow\MCP\Domain\MCP\Tool;
-use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
-class ListWorkspaceChangesTool extends Tool implements ToolConstructor
+class ListWorkspaceChangesTool extends AbstractWorkspaceTool
 {
     #[Flow\Inject]
     protected ContentRepositoryRegistry $contentRepositoryRegistry;
@@ -49,7 +46,7 @@ class ListWorkspaceChangesTool extends Tool implements ToolConstructor
         // TODO: The Neos\Workspace\Ui\Controller\WorkspaceController does what should be done here as well. Generalize the code ideally
         $workspaceName = WorkspaceName::fromString($input['name']);
 
-        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
+        $siteDetection = $this->getSiteDetectionResult($serverContext);
         $contentRepository = $this->contentRepositoryRegistry->get($siteDetection->contentRepositoryId);
         $contentGraph = $contentRepository->getContentGraph($workspaceName);
 

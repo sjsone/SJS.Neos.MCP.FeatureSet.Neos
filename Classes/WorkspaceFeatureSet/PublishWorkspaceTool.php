@@ -4,20 +4,16 @@ declare(strict_types=1);
 namespace SJS\Neos\MCP\FeatureSet\Neos\WorkspaceFeatureSet;
 
 use Neos\ContentRepository\Core\Feature\WorkspacePublication\Command\PublishWorkspace;
-use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
 use SJS\Flow\MCP\Domain\Connection\ServerContext;
-use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
-use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
-use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
 use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
-class PublishWorkspaceTool extends Tool implements ToolConstructor
+class PublishWorkspaceTool extends AbstractWorkspaceTool
 {
     #[Flow\Inject]
     protected ContentRepositoryRegistry $contentRepositoryRegistry;
@@ -42,14 +38,21 @@ class PublishWorkspaceTool extends Tool implements ToolConstructor
      */
     public function run(ServerContext $serverContext, array $input): Content
     {
-        $workspaceName = $input['name'];
+        $workspaceNameString = $input['name'];
+        $workspaceName = $this->getWorkspaceName($input);
 
-        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
-        $contentRepository = $this->contentRepositoryRegistry->get($siteDetection->contentRepositoryId);
+        return $this->runSafely(function () use ($serverContext, $workspaceNameString, $workspaceName) {
+            $siteDetection = $this->getSiteDetectionResult($serverContext);
+            $contentRepository = $this->contentRepositoryRegistry->get($siteDetection->contentRepositoryId);
 
-        $command = PublishWorkspace::create(WorkspaceName::fromString($workspaceName));
-        $contentRepository->handle(command: $command);
+            $command = PublishWorkspace::create($workspaceName);
+            $contentRepository->handle(command: $command);
 
-        return Content::text("Workspace '{$workspaceName}' published successfully.");
+            return Content::structuredWithFallback([
+                'status' => 'success',
+                'message' => "Workspace '{$workspaceNameString}' published successfully.",
+                'workspace_name' => $workspaceNameString,
+            ]);
+        });
     }
 }

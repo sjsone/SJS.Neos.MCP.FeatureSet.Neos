@@ -13,24 +13,17 @@ use Neos\Neos\Domain\Model\WorkspaceRoleAssignment;
 use Neos\Neos\Domain\Model\WorkspaceRoleAssignments;
 use Neos\Neos\Domain\Model\WorkspaceTitle;
 use Neos\Neos\Domain\Service\WorkspaceService;
-use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
-use Psr\Log\LoggerInterface;
-use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
-use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
-use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
+use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 use SJS\Flow\MCP\JsonSchema\StringSchema;
 
 
-class CreateWorkspaceTool extends Tool implements ToolConstructor
+class CreateWorkspaceTool extends AbstractWorkspaceTool
 {
     #[Flow\Inject]
     protected WorkspaceService $workspaceService;
-
-    #[Flow\Inject]
-    protected LoggerInterface $logger;
 
     public function __construct(FeatureSetInterface $featureSet)
     {
@@ -59,36 +52,38 @@ class CreateWorkspaceTool extends Tool implements ToolConstructor
         $workspaceTitle = $input["title"];
         $workspaceDescription = $input["description"] ?? "";
 
-        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
+        return $this->runSafely(function () use ($serverContext, $workspaceName, $workspaceTitle, $workspaceDescription) {
+            $siteDetection = $this->getSiteDetectionResult($serverContext);
 
-        $uniqueWorkspaceName = $this->workspaceService->getUniqueWorkspaceName(
-            $siteDetection->contentRepositoryId,
-            $workspaceName,
-        );
+            $uniqueWorkspaceName = $this->workspaceService->getUniqueWorkspaceName(
+                $siteDetection->contentRepositoryId,
+                $workspaceName,
+            );
 
-        $this->workspaceService->createSharedWorkspace(
-            $siteDetection->contentRepositoryId,
-            $uniqueWorkspaceName,
-            WorkspaceTitle::fromString($workspaceTitle),
-            WorkspaceDescription::fromString($workspaceDescription),
-            WorkspaceName::forLive(),
-            WorkspaceRoleAssignments::create(
-                WorkspaceRoleAssignment::createForGroup(
-                    'Neos.Neos:AbstractEditor',
-                    WorkspaceRole::COLLABORATOR,
+            $this->workspaceService->createSharedWorkspace(
+                $siteDetection->contentRepositoryId,
+                $uniqueWorkspaceName,
+                WorkspaceTitle::fromString($workspaceTitle),
+                WorkspaceDescription::fromString($workspaceDescription),
+                WorkspaceName::forLive(),
+                WorkspaceRoleAssignments::create(
+                    WorkspaceRoleAssignment::createForGroup(
+                        'Neos.Neos:AbstractEditor',
+                        WorkspaceRole::COLLABORATOR,
+                    )
                 )
-            )
-        );
+            );
 
-        $message = "Workspace created successfully.";
-        if (!$uniqueWorkspaceName->equals(WorkspaceName::fromString($workspaceName))) {
-            $message .= " But the name has been changed to '{$uniqueWorkspaceName}' because {$workspaceName} already existed.";
-        }
+            $message = "Workspace created successfully.";
+            if (!$uniqueWorkspaceName->equals(WorkspaceName::fromString($workspaceName))) {
+                $message .= " But the name has been changed to '{$uniqueWorkspaceName}' because {$workspaceName} already existed.";
+            }
 
-        return Content::structuredWithFallback([
-            'status' => 'success',
-            'message' => $message,
-            'workspace_name' => (string) $uniqueWorkspaceName
-        ]);
+            return Content::structuredWithFallback([
+                'status' => 'success',
+                'message' => $message,
+                'workspace_name' => (string) $uniqueWorkspaceName
+            ]);
+        });
     }
 }

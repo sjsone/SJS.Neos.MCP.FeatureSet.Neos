@@ -8,16 +8,13 @@ use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
 use SJS\Flow\MCP\Domain\Connection\ServerContext;
 use Neos\Neos\Domain\Repository\WorkspaceMetadataAndRoleRepository;
-use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
-use SJS\Flow\MCP\Domain\MCP\Tool;
 use SJS\Flow\MCP\Domain\MCP\Tool\Annotations;
 use SJS\Flow\MCP\Domain\MCP\Tool\Content;
-use SJS\Flow\MCP\Domain\MCP\ToolConstructor;
 use SJS\Flow\MCP\FeatureSet\FeatureSetInterface;
 use SJS\Flow\MCP\JsonSchema\ObjectSchema;
 
 
-class ListWorkspacesTool extends Tool implements ToolConstructor
+class ListWorkspacesTool extends AbstractWorkspaceTool
 {
     #[Flow\Inject]
     protected ContentRepositoryRegistry $contentRepositoryRegistry;
@@ -44,7 +41,7 @@ class ListWorkspacesTool extends Tool implements ToolConstructor
      */
     public function run(ServerContext $serverContext, array $input): Content
     {
-        $siteDetection = SiteDetectionResult::fromRequest($serverContext->request->getHttpRequest());
+        $siteDetection = $this->getSiteDetectionResult($serverContext);
         $cr = $this->contentRepositoryRegistry->get($siteDetection->contentRepositoryId);
 
         $workspaces = [];
