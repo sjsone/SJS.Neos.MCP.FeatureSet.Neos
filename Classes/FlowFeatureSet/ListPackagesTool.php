@@ -24,7 +24,7 @@ class ListPackagesTool extends Tool implements ToolConstructor
     {
         parent::__construct(
             name: 'list_packages',
-            description: 'Lists all available Flow/Neos packages with their composer name, version, and type',
+            description: 'Lists all available Flow/Neos packages with their composer name, version and type',
             inputSchema: new ObjectSchema(
                 properties: [
                     'type' => new StringSchema(
